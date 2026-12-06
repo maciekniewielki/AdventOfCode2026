@@ -9,26 +9,36 @@ struct Grid {
 fn part1(grid: &Grid) -> u64 {
     let mut total_squares = 0u64;
     for size in 1..cmp::max(grid.width, grid.height) {
-        total_squares += count_squares_of_size(grid, size);
+        total_squares += count_squares_of_size(grid, size, 0);
     }
     return total_squares;
 }
 
 fn part2(grid: &Grid) -> u64 {
-    return 0;
+    let mut total_squares = 0u64;
+    for size in 1..cmp::max(grid.width, grid.height) {
+        for offset in 0..size {
+            total_squares += count_squares_of_size(grid, size, offset);
+        }
+    }
+    return total_squares;
 }
 
-fn count_squares_of_size(grid: &Grid, size: usize) -> u64 {
+fn count_squares_of_size(grid: &Grid, size: usize, offset: usize) -> u64 {
     let end_x = grid.width - size;
     let end_y = grid.height - size;
     let mut squares = 0u64;
     let data = &grid.data;
     for i in 0..end_y {
         for j in 0..end_x {
-            squares += if *data.get(&(i, j)).unwrap_or(&false)
-                && *data.get(&(i + size, j)).unwrap_or(&false)
-                && *data.get(&(i, j + size)).unwrap_or(&false)
-                && *data.get(&(i + size, j + size)).unwrap_or(&false)
+            let corner1 = &(i + offset, j);
+            let corner2 = &(i + size, j + offset);
+            let corner3 = &(i, j + size - offset);
+            let corner4 = &(i + size - offset, j + size);
+            squares += if *data.get(corner1).unwrap_or(&false)
+                && *data.get(corner2).unwrap_or(&false)
+                && *data.get(corner3).unwrap_or(&false)
+                && *data.get(corner4).unwrap_or(&false)
             {
                 1
             } else {
